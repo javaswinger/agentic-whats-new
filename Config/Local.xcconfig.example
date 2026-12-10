@@ -1,0 +1,18 @@
+// Local build settings. scripts/setup.sh copies this to Config/Local.xcconfig,
+// which is git-ignored. Edit Local.xcconfig, never this example.
+// If TV Remote is checked out next to this repo, setup.sh copies its team ID and keys.
+
+// Your Apple Developer Team ID (Xcode → Settings → Accounts → your team).
+DEVELOPMENT_TEAM =
+
+// Any unique reverse-DNS ID.
+APP_BUNDLE_ID = com.example.whatsnew
+
+// TMDB (The Movie Database, e.g. https://www.themoviedb.org/settings/api). Same key as TV Remote.
+TMDB_KEY =
+
+// MDBList, for scores (https://mdblist.com/preferences/#api). Same key as TV Remote.
+MDBLIST_KEY =
+
+// Watchmode, for new releases and where-to-watch links (https://api.watchmode.com, free plan).
+WATCHMODE_KEY =

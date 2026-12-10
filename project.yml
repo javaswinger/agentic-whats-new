@@ -1,0 +1,54 @@
+name: WhatsNew
+options:
+  bundleIdPrefix: com.example
+  deploymentTarget:
+    iOS: "17.0"
+# Personal values (team ID, bundle ID, API keys) live in this git-ignored file.
+# Run scripts/setup.sh to create it from Config/Local.xcconfig.example.
+configFiles:
+  Debug: Config/Local.xcconfig
+  Release: Config/Local.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  WhatsNew:
+    type: application
+    platform: iOS
+    sources:
+      - WhatsNew
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+    scheme:
+      testTargets:
+        - WhatsNewTests
+    info:
+      path: WhatsNew/Info.plist
+      properties:
+        CFBundleDisplayName: What's New
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        TMDBKey: $(TMDB_KEY)
+        MDBListKey: $(MDBLIST_KEY)
+        WatchmodeKey: $(WATCHMODE_KEY)
+  WhatsNewTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WhatsNewTests
+    dependencies:
+      - target: WhatsNew
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/WhatsNew.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/WhatsNew
+        BUNDLE_LOADER: $(TEST_HOST)
