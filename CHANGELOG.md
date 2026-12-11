@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Find it: the text box and a Find button are always shown at the top, as in TV Remote, and the keyboard opens when you first open the tab. Before, the search field was hidden until you pulled the screen down
+- App icon: a TV screen with a play button and a "new" sparkle, in TV Remote's teal, with dark and tinted versions. Drawn by `scripts/make_app_icon.swift`. Without it the app didn't build
+
 ## 0.1.0 (2026-12-09)
 
 First version.

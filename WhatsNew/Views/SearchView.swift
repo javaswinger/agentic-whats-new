@@ -8,45 +8,99 @@ struct SearchView: View {
     @State private var titles: [FoundTitle]?
     @State private var problem: String?
     @State private var searching = false
+    @FocusState private var fieldFocused: Bool
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                LazyVStack(spacing: 16) {   // lazy: links load only for cards scrolled to
-                    if let problem {
-                        Text(problem).foregroundStyle(Color("ErrorText")).padding(.top, 40)
-                        Button("Try Again") { Task { await find() } }
-                            .buttonStyle(.borderedProminent)
-                            .tint(Color("AccentFill"))
-                    } else if searching {
-                        ProgressView("Looking it up…").padding(.top, 60)
-                    } else if let titles {
-                        if titles.isEmpty {
-                            Text("Nothing found for \u{201C}\(searched)\u{201D}. Check the spelling, or try fewer words.")
-                                .foregroundStyle(.secondary)
-                                .padding(.top, 40)
-                        }
-                        ForEach(titles) { FindCard(title: $0) }
-                        if !titles.isEmpty { Credits() }
-                    } else {
-                        ContentUnavailableView("Find a title", systemImage: "magnifyingglass",
-                                               description: Text("Type or dictate a movie or series to see its ratings and where it streams."))
-                            .padding(.top, 40)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding()
+            VStack(spacing: 0) {
+                searchBar
+                results
             }
             .background(Color("AppBackground"))
             .navigationTitle("Find it")
-            .searchable(text: $words, prompt: "Movie or series")
-            .onSubmit(of: .search) { Task { await find() } }
+            .onAppear { if titles == nil && problem == nil { fieldFocused = true } }
         }
+    }
+
+    private var results: some View {
+        ScrollView {
+            LazyVStack(spacing: 16) {   // lazy: links load only for cards scrolled to
+                if let problem {
+                    Text(problem).foregroundStyle(Color("ErrorText")).padding(.top, 40)
+                    Button("Try Again") { Task { await find() } }
+                        .buttonStyle(.borderedProminent)
+                        .tint(Color("AccentFill"))
+                } else if searching {
+                    ProgressView("Looking it up…").padding(.top, 60)
+                } else if let titles {
+                    if titles.isEmpty {
+                        Text("Nothing found for \u{201C}\(searched)\u{201D}. Check the spelling, or try fewer words.")
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 40)
+                    }
+                    ForEach(titles) { FindCard(title: $0) }
+                    if !titles.isEmpty { Credits() }
+                } else {
+                    ContentUnavailableView("Find a title", systemImage: "magnifyingglass",
+                                           description: Text("Type or dictate a movie or series to see its ratings and where it streams."))
+                        .padding(.top, 40)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding()
+        }
+        .background(Color("AppBackground"))
+        .scrollDismissesKeyboard(.immediately)
+    }
+
+    /// Always visible, like TV Remote's Find it. (`.searchable` hid the field until you pulled the list down.)
+    private var searchBar: some View {
+        HStack {
+            TextField("Movie or series", text: $words)
+                .textFieldStyle(.plain)
+                .focused($fieldFocused)
+                .padding(.leading, 10)
+                .padding(.trailing, words.isEmpty ? 10 : 36)
+                .padding(.vertical, 8)
+                .background(Color("FieldBackground"), in: RoundedRectangle(cornerRadius: 8))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.accentColor.opacity(0.25)))
+                .overlay(alignment: .trailing) {
+                    if !words.isEmpty { clearButton }
+                }
+                .autocorrectionDisabled()
+                .submitLabel(.search)
+                .onSubmit { Task { await find() } }
+            Button("Find") { Task { await find() } }
+                .singleLineButton()
+                .fixedSize()
+                .buttonStyle(.borderedProminent)
+                .tint(Color("AccentFill"))   // white text needs the darker teal
+                .disabled(searching || words.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+        .padding(.horizontal)
+        .padding(.vertical, 8)
+        .background(Color("AppBackground"))
+    }
+
+    private var clearButton: some View {
+        Button {
+            words = ""
+            fieldFocused = true
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .frame(width: 36, height: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Clear")
     }
 
     private func find() async {
         let text = words.trimmingCharacters(in: .whitespaces)
         guard !text.isEmpty else { return }
+        fieldFocused = false
         searched = text
         problem = nil
         searching = true
