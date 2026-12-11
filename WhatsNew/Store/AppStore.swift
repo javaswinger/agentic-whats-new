@@ -2,7 +2,7 @@ import Foundation
 
 /// App state, caching and saved settings.
 /// Caching keeps both free plans comfortable: the New list costs about 5 Watchmode credits and
-/// refreshes at most every 6 hours unless pulled; each title's scores are fetched from MDBList
+/// refreshes when opened, at most every 12 hours unless pulled (nothing runs in the background); each title's scores are fetched from MDBList
 /// at most once a day.
 @MainActor
 final class AppStore: ObservableObject {
@@ -103,7 +103,7 @@ final class AppStore: ObservableObject {
     }
 
     func refreshReleases(force: Bool = false) async {
-        if !force, let last = lastFetch, fetchedDays == days, Date().timeIntervalSince(last) < 6 * 3600 { return }
+        if !force, let last = lastFetch, fetchedDays == days, Date().timeIntervalSince(last) < 12 * 3600 { return }
         guard !isLoading else { return }
         isLoading = true
         problem = nil

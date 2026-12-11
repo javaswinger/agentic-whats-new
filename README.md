@@ -40,7 +40,7 @@ The keys are built into the app, so anyone with a copy of the app could read the
 
 ### How the free limits are spent
 
-- **New list:** about 5 Watchmode credits per refresh (14 days in 3-day pieces). It refreshes by itself at most every 6 hours; pulling down forces a refresh.
+- **New list:** about 5 Watchmode credits per refresh (14 days in 3-day pieces). It refreshes when you open it, at most every 12 hours; nothing runs in the background. Pulling down, or Refresh Now in Settings, forces a refresh.
 - **Where to watch:** 1 credit for a title from the New list, 2 for a title from Find it. Cards load their links only when scrolled into view, and links are kept for a day.
 - **Scores:** 1 MDBList request per title, kept for a day.
 
