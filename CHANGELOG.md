@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 (2026-12-11)
+
+First version that builds and works on the iPhone, ready for everyday use.
 
 - The New list refreshes on opening at most every 12 hours instead of 6, to spend fewer Watchmode credits. Pulling down still refreshes at once
 - Disney+, HBO Max, Paramount+ and Peacock join the five apps: their icons show in New, Find it and Settings, and they're selected the first time the app runs. `scripts/fetch_app_icons.sh` downloads their icons. Names and numbers were checked against Watchmode's and TMDB's US lists; channel versions (such as HBO Max via Amazon Prime) don't count
