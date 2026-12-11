@@ -1,6 +1,8 @@
 import Foundation
 
-/// The streaming apps we use (the same five as TV Remote's `BoxApp`, without the box links).
+/// The streaming apps we use: TV Remote's five (`BoxApp`, without the box links), plus four we use
+/// sometimes. Only each service's own app counts, not the same service sold through Amazon,
+/// Apple TV or Roku channels.
 struct StreamingApp: Identifiable, Hashable {
     let name: String
     /// Image file downloaded by scripts/fetch_app_icons.sh (may be missing; then the name shows).
@@ -22,7 +24,16 @@ struct StreamingApp: Identifiable, Hashable {
         StreamingApp(name: "Apple TV", icon: "icon-appletv.jpg", tmdbProviders: [350],
                      watchmodeNames: ["appletv", "appletvplus"]),
         StreamingApp(name: "YouTube", icon: "icon-youtube.jpg", tmdbProviders: [192, 235],
-                     watchmodeNames: ["youtube", "youtubepremium"])
+                     watchmodeNames: ["youtube", "youtubepremium"]),
+        // Used sometimes, but selected from the start like the five. TMDB numbers checked against its US provider list, December 2026.
+        StreamingApp(name: "Disney+", icon: "icon-disneyplus.jpg", tmdbProviders: [337],
+                     watchmodeNames: ["disney"]),
+        StreamingApp(name: "HBO Max", icon: "icon-hbomax.jpg", tmdbProviders: [1899],
+                     watchmodeNames: ["hbomax", "max"]),
+        StreamingApp(name: "Paramount+", icon: "icon-paramountplus.jpg", tmdbProviders: [2303, 2616],
+                     watchmodeNames: ["paramount", "paramountplus", "paramountwithshowtime"]),
+        StreamingApp(name: "Peacock", icon: "icon-peacock.jpg", tmdbProviders: [386, 387],
+                     watchmodeNames: ["peacock", "peacockpremium", "peacockpremiumplus"])
     ]
 
     /// Lowercase letters and digits only: "AppleTV+" and "Apple TV+" both become "appletv".

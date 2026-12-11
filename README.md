@@ -8,11 +8,11 @@ It's the second app built entirely with Claude agentic coding, after [agentic-tv
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | **New**      | Movies and series added in the last 7, 14 or 30 days to the services you choose, newest first, with scores                               |
 | **Find it**  | Search a title (type or dictate): scores and where to watch                                                                              |
-| **Settings** | Pick your services (the list is editable; it starts with Netflix, Hulu, Prime, Apple TV and YouTube), the number of days, and key status |
+| **Settings** | Pick your services (the list is editable; it starts with Netflix, Hulu, Prime, Apple TV, YouTube, Disney+, HBO Max, Paramount+ and Peacock), the number of days, and key status |
 
 **Scores**, in Google's order: Rotten Tomatoes Tomatometer (critics) and Popcornmeter (audience), IMDb, Metascore, Metacritic user score, Letterboxd. "–" means no score yet, which is common for titles only a few days old. Each score opens that site.
 
-**Where to watch** lists every US service with the title, not only yours (Peacock, AMC+, rentals…). Each row is a link to the title on that service; if the service's app is installed, iOS usually opens the app.
+**Where to watch** lists every US service with the title, not only yours (AMC+, Starz, rentals…). Each row is a link to the title on that service; if the service's app is installed, iOS usually opens the app.
 
 ## How this was built
 
@@ -88,7 +88,7 @@ Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known title
 ## Project layout
 
 - `WhatsNew/API/`: Watchmode, MDBList, shared networking and models, rating colors
-- `WhatsNew/Find/`: Find it's search (`TitleFinder`) and our five apps (`StreamingApp`), extracted from TV Remote
+- `WhatsNew/Find/`: Find it's search (`TitleFinder`) and our nine apps (`StreamingApp`): TV Remote's five plus Disney+, HBO Max, Paramount+ and Peacock
 - `WhatsNew/Store/AppStore.swift`: settings and caching
 - `WhatsNew/Views/`: New, Find it, title card, settings
 - `WhatsNewTests/`: parsing and date tests

@@ -93,7 +93,7 @@ final class AppStore: ObservableObject {
             save(allServices, Keys.services)
             UserDefaults.standard.set(Date(), forKey: Keys.servicesDate)
             if selectedServiceIds.isEmpty {
-                // First run: the same five apps as TV Remote.
+                // First run: every app we know (TV Remote's five and the four we use sometimes).
                 selectedServiceIds = Set(allServices.filter { StreamingApp.forWatchmodeService($0.name) != nil }.map(\.id))
             }
         } catch is CancellationError {

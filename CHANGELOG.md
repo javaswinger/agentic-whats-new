@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Disney+, HBO Max, Paramount+ and Peacock join the five apps: their icons show in New, Find it and Settings, and they're selected the first time the app runs. `scripts/fetch_app_icons.sh` downloads their icons. Names and numbers were checked against Watchmode's and TMDB's US lists; channel versions (such as HBO Max via Amazon Prime) don't count
 - Find it: the text box and a Find button are always shown at the top, as in TV Remote, and the keyboard opens when you first open the tab. Before, the search field was hidden until you pulled the screen down
 - App icon: a video camera on a tripod with a yellow star on its body, in TV Remote's teal, with dark and tinted versions. Drawn by `scripts/make_app_icon.swift`; the user chose it from three film-strip and three camera concepts. A first icon (a TV with sparkles) went in to fix the build, which failed without one
 

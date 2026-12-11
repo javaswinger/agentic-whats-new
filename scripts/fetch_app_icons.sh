@@ -5,7 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 DIR=WhatsNew/Resources/AppIcons
 mkdir -p "$DIR"
-for PAIR in netflix:363590051 hulu:376510438 prime:545519333 appletv:1174078549 youtube:544007664; do
+for PAIR in netflix:363590051 hulu:376510438 prime:545519333 appletv:1174078549 youtube:544007664 \
+            disneyplus:1446075923 hbomax:1666653815 paramountplus:530168168 peacock:1508186374; do
   NAME=${PAIR%%:*}; ID=${PAIR##*:}; OUT="$DIR/icon-$NAME.jpg"
   [ -f "$OUT" ] && continue
   URL=$(curl -fsS -m 15 "https://itunes.apple.com/lookup?id=$ID&country=us" \

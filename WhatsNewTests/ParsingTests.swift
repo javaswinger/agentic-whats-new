@@ -97,10 +97,22 @@ struct AppTests {
         #expect(StreamingApp.forWatchmodeService(watchmodeName)?.name == app)
     }
 
+    // Names as Watchmode's US source list gave them, December 2026.
+    @Test(arguments: [("Disney+", "Disney+"), ("HBO Max", "HBO Max"), ("Max", "HBO Max"),
+                      ("Paramount+", "Paramount+"), ("Paramount+ with Showtime", "Paramount+"),
+                      ("Peacock", "Peacock"), ("Peacock Premium", "Peacock")])
+    func occasionalApps(_ watchmodeName: String, _ app: String) {
+        #expect(StreamingApp.forWatchmodeService(watchmodeName)?.name == app)
+    }
+
     @Test func otherServicesAreNotOurs() {
         #expect(StreamingApp.forWatchmodeService("YouTube TV") == nil)
-        #expect(StreamingApp.forWatchmodeService("Peacock") == nil)
         #expect(StreamingApp.forWatchmodeService("Cinemax") == nil)
+        // The same services sold through another app's channels
+        #expect(StreamingApp.forWatchmodeService("Hulu on Disney+") == nil)
+        #expect(StreamingApp.forWatchmodeService("HBO Max (Via Amazon Prime)") == nil)
+        #expect(StreamingApp.forWatchmodeService("Paramount+ Roku Channel") == nil)
+        #expect(StreamingApp.forWatchmodeService("Peacock Premium Plus Amazon Channel") == nil)
     }
 
     @Test func searchWordsAreFullyEncoded() {
