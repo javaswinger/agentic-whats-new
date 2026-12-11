@@ -1,5 +1,6 @@
-// Draws the app icon (light, dark and tinted) in TV Remote's style: a TV screen with a play
-// button and a "new" sparkle. Run: swift scripts/make_app_icon.swift
+// Draws the app icon (light, dark and tinted): a video camera on a tripod with a star on its body,
+// in the spirit of Font Awesome's video-camera, in TV Remote's flat teal style.
+// Run: swift scripts/make_app_icon.swift
 import AppKit
 
 let dir = "WhatsNew/Resources/Assets.xcassets/AppIcon.appiconset"
@@ -10,25 +11,32 @@ func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
             blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
 
-struct Palette { let background: CGColor?; let screen, play, stand, sparkle: CGColor }
+struct Palette { let background: CGColor?; let camera, mount, badge, star: CGColor }
 
-let light = Palette(background: rgb(0x13918A), screen: rgb(0xFFFFFF), play: rgb(0x0B5560),
-                    stand: rgb(0xFFFFFF), sparkle: rgb(0xFFD34E))
-let dark = Palette(background: rgb(0x0E1A1C), screen: rgb(0x13918A), play: rgb(0xFFFFFF),
-                   stand: rgb(0x13918A), sparkle: rgb(0xFFD34E))
+let light = Palette(background: rgb(0x13918A), camera: rgb(0xFFFFFF), mount: rgb(0x0B5560),
+                    badge: rgb(0x0B5560), star: rgb(0xFFD34E))
+let dark = Palette(background: rgb(0x0E1A1C), camera: rgb(0x3CCFC4), mount: rgb(0x13918A),
+                   badge: rgb(0x0B5560), star: rgb(0xFFD34E))
 // Tinted icons are grayscale on transparent; iOS applies the tint.
-let tinted = Palette(background: nil, screen: rgb(0xFFFFFF, 0.55), play: rgb(0xFFFFFF),
-                     stand: rgb(0xFFFFFF, 0.55), sparkle: rgb(0xFFFFFF))
+// The camera is drawn solid and faded as a whole, so overlapping shapes don't show seams.
+let tinted = Palette(background: nil, camera: rgb(0xFFFFFF), mount: rgb(0xFFFFFF),
+                     badge: rgb(0x000000, 0.0), star: rgb(0xFFFFFF))
+let tintedCameraAlpha: CGFloat = 0.6
 
-func sparkle(_ c: CGContext, center: CGPoint, radius r: CGFloat) {
-    let w = r * 0.28
-    let p = CGMutablePath()
-    p.move(to: CGPoint(x: center.x, y: center.y + r))
-    p.addQuadCurve(to: CGPoint(x: center.x + r, y: center.y), control: CGPoint(x: center.x + w, y: center.y + w))
-    p.addQuadCurve(to: CGPoint(x: center.x, y: center.y - r), control: CGPoint(x: center.x + w, y: center.y - w))
-    p.addQuadCurve(to: CGPoint(x: center.x - r, y: center.y), control: CGPoint(x: center.x - w, y: center.y - w))
-    p.addQuadCurve(to: CGPoint(x: center.x, y: center.y + r), control: CGPoint(x: center.x - w, y: center.y + w))
-    c.addPath(p)
+func roundedRect(_ c: CGContext, _ r: CGRect, _ radius: CGFloat) {
+    c.addPath(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil))
+    c.fillPath()
+}
+
+func star(_ c: CGContext, center p: CGPoint, radius r: CGFloat) {
+    let path = CGMutablePath()
+    for i in 0..<10 {
+        let angle = CGFloat.pi / 2 + CGFloat(i) * .pi / 5, rad = i % 2 == 0 ? r : r * 0.45
+        let point = CGPoint(x: p.x + cos(angle) * rad, y: p.y + sin(angle) * rad)
+        i == 0 ? path.move(to: point) : path.addLine(to: point)
+    }
+    path.closeSubpath()
+    c.addPath(path)
     c.fillPath()
 }
 
@@ -36,35 +44,59 @@ func draw(_ palette: Palette, to name: String) {
     let c = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
                       space: CGColorSpace(name: CGColorSpace.sRGB)!,
                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    // Core Graphics puts the origin bottom left; y values below count from the bottom.
+    // Core Graphics puts the origin bottom left; y values count from the bottom.
     if let bg = palette.background {
         c.setFillColor(bg)
         c.fill(CGRect(x: 0, y: 0, width: size, height: size))
     }
-    // Stand
-    c.setFillColor(palette.stand)
-    c.addPath(CGPath(roundedRect: CGRect(x: 372, y: 196, width: 280, height: 44), cornerWidth: 22, cornerHeight: 22, transform: nil))
+    // Everything below is drawn from the camera body's bottom-left corner; body and lens span
+    // 560 across, tripod to body top 610 high, so this origin centers the drawing.
+    c.translateBy(x: 232, y: 557)
+    let isTinted = palette.background == nil
+    if isTinted {
+        c.setAlpha(tintedCameraAlpha)
+        c.beginTransparencyLayer(auxiliaryInfo: nil)
+    }
+
+    // Tripod legs
+    c.setStrokeColor(palette.camera)
+    c.setLineWidth(40)
+    c.setLineCap(.round)
+    let top = CGPoint(x: 200, y: -40)
+    for foot in [CGPoint(x: 30, y: -330), CGPoint(x: 200, y: -350), CGPoint(x: 370, y: -330)] {
+        c.move(to: top)
+        c.addLine(to: foot)
+        c.strokePath()
+    }
+    // Tripod head
+    c.setFillColor(palette.mount)
+    roundedRect(c, CGRect(x: 140, y: -70, width: 120, height: 90), 20)
+    // Body
+    c.setFillColor(palette.camera)
+    roundedRect(c, CGRect(x: 0, y: 0, width: 400, height: 260), 56)
+    // Lens, flaring out to the right
+    let lens = CGMutablePath()
+    lens.move(to: CGPoint(x: 380, y: 90))
+    lens.addLine(to: CGPoint(x: 560, y: 10))
+    lens.addLine(to: CGPoint(x: 560, y: 250))
+    lens.addLine(to: CGPoint(x: 380, y: 170))
+    lens.closeSubpath()
+    c.addPath(lens)
     c.fillPath()
-    c.fill(CGRect(x: 482, y: 230, width: 60, height: 80))
-    // Screen
-    c.setFillColor(palette.screen)
-    c.addPath(CGPath(roundedRect: CGRect(x: 172, y: 290, width: 680, height: 460), cornerWidth: 72, cornerHeight: 72, transform: nil))
-    c.fillPath()
-    // Play button
-    c.setFillColor(palette.play)
-    c.fillEllipse(in: CGRect(x: 512 - 130, y: 520 - 130, width: 260, height: 260))
-    c.setFillColor(palette.screen)
-    let tri = CGMutablePath()
-    tri.move(to: CGPoint(x: 476, y: 586))
-    tri.addLine(to: CGPoint(x: 476, y: 454))
-    tri.addLine(to: CGPoint(x: 590, y: 520))
-    tri.closeSubpath()
-    c.addPath(tri)
-    c.fillPath()
-    // "New" sparkles at the screen's top right corner
-    c.setFillColor(palette.sparkle)
-    sparkle(c, center: CGPoint(x: 820, y: 770), radius: 130)
-    sparkle(c, center: CGPoint(x: 690, y: 860), radius: 58)
+    // Star badge on the body. The tinted icon cuts the badge out so the star stands alone.
+    let badge = CGRect(x: 100, y: 30, width: 200, height: 200)
+    if isTinted {
+        c.setBlendMode(.clear)
+        c.fillEllipse(in: badge)
+        c.setBlendMode(.normal)
+        c.endTransparencyLayer()
+        c.setAlpha(1)
+    } else {
+        c.setFillColor(palette.badge)
+        c.fillEllipse(in: badge)
+    }
+    c.setFillColor(palette.star)
+    star(c, center: CGPoint(x: 200, y: 125), radius: 86)
 
     let rep = NSBitmapImageRep(cgImage: c.makeImage()!)
     try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(dir)/\(name)"))

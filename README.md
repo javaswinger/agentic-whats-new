@@ -92,7 +92,7 @@ Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known title
 - `WhatsNew/Store/AppStore.swift`: settings and caching
 - `WhatsNew/Views/`: New, Find it, title card, settings
 - `WhatsNewTests/`: parsing and date tests
-- `scripts/make_app_icon.swift`: draws the app icon (light, dark and tinted) in TV Remote's style
+- `scripts/make_app_icon.swift`: draws the app icon (a video camera on a tripod with a star; light, dark and tinted) in TV Remote's style
 - `project.yml`: XcodeGen project
 
 ## Status and open questions
