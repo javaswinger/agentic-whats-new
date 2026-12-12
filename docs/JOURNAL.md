@@ -47,3 +47,10 @@ Source material for an article on building this app with Claude agentic coding. 
 **A title with character:** the tab titles are now in Limelight, an Art Deco cinema font the user picked. "New in 14 days" became "What's New", with the days on a small line below.
 
 **A second app icon:** after a day with the camera icon, the user didn't like it and asked Gemini for ideas. Gemini answered in words, with prompts for an image generator. Claude drew its three ideas in code instead, in the app's own colors, and added a fourth based on the Limelight font. Claude recommended the calendar as the clearest at small sizes; the user chose the play button with the sparkle, which was also Gemini's recommendation. All four are kept in `docs/icon-concepts/`.
+
+## 2026-12-12: Writing it up for LinkedIn
+
+- The user asked for two articles, as for TV Remote: a general one and a technical one with a diagram of how the app works. Claude re-read the two TV Remote articles for voice and structure, then drafted both as shared docs from this journal, the prompts and the code.
+- The diagram is drawn once and used twice: in the doc, and as `docs/article/how-it-works.png` for uploading to LinkedIn.
+- Checking the draft against the repo corrected five sentences, including one that blamed the user for missing the Garfield clue. Only Claude had seen that screenshot.
+- The user took both drafts without changes. Making the general article's picture from app screens showed a bug nobody had noticed: the tab bar and card links were iOS blue, not teal. `.tint(Color.accentColor)` on the tab view overrode the app's own accent color. Earlier screenshots had drawn each screen without the tab bar, so they came out teal and hid it.

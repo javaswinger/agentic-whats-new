@@ -31,7 +31,7 @@ targets:
       path: WhatsNew/Info.plist
       properties:
         CFBundleDisplayName: What's New
-        CFBundleShortVersionString: "1.1.0"
+        CFBundleShortVersionString: "1.1.1"
         CFBundleVersion: "1"
         UILaunchScreen: {}
         UIAppFonts:

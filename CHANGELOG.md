@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1 (2026-12-12)
+
+- Fixed: the tab bar and the links on title cards were iOS blue instead of the app's teal
+- `docs/article/`: a diagram of how the app works and a picture of three screens, for the articles
+
 ## 1.1.0 (2026-12-12)
 
 - **Stars:** all of a title's scores averaged into five stars (five full stars is 100%, to the nearest half), with the total number of ratings. "+" means a site gave a score without its count

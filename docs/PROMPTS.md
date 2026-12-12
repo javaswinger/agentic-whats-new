@@ -119,6 +119,22 @@ Every prompt used to build this app, in order, with what it led to. Prompts are 
 
 → Version 1.1.0, committed and pushed.
 
+## 10. Writing the articles
+
+> I am going to post it on LinkedIn like we did with TV Remote - I want a general one and then a techincal one with a diagram of how the app works
+
+→ Two drafts in shared docs, in the same style as the TV Remote articles, and a diagram saved in `docs/article/`.
+
+> I like the diagram - very nice
+
+> I will use those without any changes
+
+→ While making a picture of the app's screens for the general article, Claude found the app's links were blue instead of teal, and fixed it.
+
+> after that fix, I just need a single image of the "New" page, the details page for "Only Murders in the Building" and the "Settings" page, commit push and create a release for 1.1.1
+
+→ The picture is in `docs/article/`, and version 1.1.1 is released on GitHub.
+
 ---
 
 ## What worked about these prompts

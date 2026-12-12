@@ -24,7 +24,7 @@ struct WhatsNewApp: App {
                 SettingsView()
                     .tabItem { Label("Settings", systemImage: "gearshape") }
             }
-            .tint(Color.accentColor)
+            .tint(Color("AccentColor"))   // Color.accentColor here turns everything iOS blue
             .environmentObject(store)
         }
     }

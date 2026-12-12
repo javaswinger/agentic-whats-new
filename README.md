@@ -20,6 +20,8 @@ It's the second app built entirely with Claude agentic coding, after [agentic-tv
 
 See [`docs/PROMPTS.md`](docs/PROMPTS.md) for every prompt in order and [`docs/JOURNAL.md`](docs/JOURNAL.md) for what was tried, what failed and what changed.
 
+![The New list, a title's page and Settings](docs/article/whats-new-screens.png)
+
 ## Setup
 
 Requirements: a Mac with Xcode 16+, an iPhone on iOS 17+, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
@@ -51,6 +53,8 @@ The keys are built into the app, so anyone with a copy of the app could read the
 `./scripts/test.sh` runs the unit tests in the Simulator (sample replies from each service; nothing reaches the internet) and prints coverage. Run it before every install and check-in.
 
 ## How it gets its data
+
+![Three services supply the data; the phone saves it and does the scoring](docs/article/how-it-works.png)
 
 All three are plain HTTPS JSON APIs. Code: `WhatsNew/API/` and `WhatsNew/Find/`.
 
