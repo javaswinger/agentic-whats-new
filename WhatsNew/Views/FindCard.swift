@@ -5,16 +5,25 @@ import SwiftUI
 struct FindCard: View {
     @EnvironmentObject private var store: AppStore
     let title: FoundTitle
+    /// Height of the name, summary and description, which decides where the stars go.
+    @State private var textHeight: CGFloat = .infinity
+
+    private let posterHeight: CGFloat = 108, verdictHeight: CGFloat = 40, posterGap: CGFloat = 8
+
+    /// A short description leaves room beside the verdict, so the stars go there instead of on their own row.
+    private var starsBesideVerdict: Bool {
+        title.ratings?.hasAny == true && textHeight <= posterHeight + posterGap
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
-                VStack(spacing: 8) {
+                VStack(spacing: posterGap) {
                     AsyncImage(url: title.posterURL) { $0.resizable().scaledToFill() } placeholder: { Color("ButtonFill") }
-                        .frame(width: 72, height: 108)
+                        .frame(width: 72, height: posterHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 8))
                         .accessibilityHidden(true)
-                    if let verdict = title.ratings?.verdict { VerdictIcon(verdict: verdict, size: 44) }
+                    if let verdict = title.ratings?.verdict { VerdictIcon(verdict: verdict, size: 44).frame(height: verdictHeight) }
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title.name).font(.headline)
@@ -27,9 +36,17 @@ struct FindCard: View {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { textHeight = $0 }
+            }
+            .overlay(alignment: .bottomLeading) {
+                if starsBesideVerdict, let ratings = title.ratings {
+                    StarRow(ratings: ratings, size: 22)
+                        .frame(height: verdictHeight)
+                        .padding(.leading, 72 + 12)   // lines up with the text
+                }
             }
             if let ratings = title.ratings, ratings.hasAny {
-                StarRow(ratings: ratings, size: 22)
+                if !starsBesideVerdict { StarRow(ratings: ratings, size: 22) }
                 RatingsGrid(name: title.name, ratings: ratings)
             } else {
                 Text(title.ratings != nil ? "Not rated yet"

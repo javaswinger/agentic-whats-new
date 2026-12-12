@@ -20,6 +20,8 @@ It's the second app built entirely with Claude agentic coding, after [agentic-tv
 
 See [`docs/PROMPTS.md`](docs/PROMPTS.md) for every prompt in order and [`docs/JOURNAL.md`](docs/JOURNAL.md) for what was tried, what failed and what changed.
 
+Two articles tell the story: [What should we watch tonight?](https://www.linkedin.com/pulse/what-should-we-watch-tonight-building-whats-new-claude-rick-evans-uuydc/) for everyone, and [What's New, under the hood](https://www.linkedin.com/pulse/whats-new-under-hood-rick-evans-bi1tc/) for the technical side.
+
 ![The New list, a title's page and Settings](docs/article/whats-new-screens.png)
 
 ## Setup

@@ -135,6 +135,28 @@ Every prompt used to build this app, in order, with what it led to. Prompts are 
 
 → The picture is in `docs/article/`, and version 1.1.1 is released on GitHub.
 
+> The title for the Details page does not look good - it is a repeat of the content - change it to be the same Limelight font and say "Show Details" instead and switch to 1.1.2
+
+→ Done as asked, with the article picture redone to match.
+
+> but it could be a Movie or a TV Show
+
+→ The heading now says "Movie Details" for movies and "Show Details" for series.
+
+> they are all streamed
+
+> I found one more fix to make 1.1.3 - put the stars in the "Show Details" line to conserve space - "Streaming Details" is better so let's use that
+
+> wait - I see what happened - if the description is long then the stars should remain where they are for that case - right above the individual ratings boxes
+
+→ One heading, "Streaming Details". With a short description the stars sit beside the verdict icon; with a long one they stay above the scores.
+
+> *[LinkedIn link to the general article]*
+
+> *[LinkedIn link to the technical article]*
+
+→ Both recorded in the journal and linked from the README. Versions 1.1.2 and 1.1.3 were then published on GitHub together.
+
 ---
 
 ## What worked about these prompts

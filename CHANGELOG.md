@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.3 (2026-12-12)
+
+- The page for a title is headed "Streaming Details", for movies and series alike
+- Title cards are shorter when the description is: the stars move up beside the verdict icon. With a long description they stay right above the individual scores
+
+## 1.1.2 (2026-12-12)
+
+- The page for a title is headed "Movie Details" or "Show Details" in Limelight, like the tabs, instead of repeating the title's name
+
 ## 1.1.1 (2026-12-12)
 
 - Fixed: the tab bar and the links on title cards were iOS blue instead of the app's teal

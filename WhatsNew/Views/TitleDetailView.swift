@@ -31,8 +31,18 @@ struct TitleDetailView: View {
             .padding()
         }
         .background(Color("AppBackground"))
-        .navigationTitle(release.title)
+        .navigationTitle("Streaming Details")   // the card below already starts with the name
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .principal) {
+                Text("Streaming Details")
+                    .font(.custom("Limelight-Regular", size: 26, relativeTo: .title2))
+                    .foregroundStyle(Color("AccentColor"))
+                    .singleLineButton()
+                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // has to fit the bar
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
         .task { if title == nil { await load() } }
     }
 
