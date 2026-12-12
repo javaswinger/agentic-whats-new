@@ -21,6 +21,14 @@ struct FoundTitle: Identifiable, Hashable {
     var ratings: Ratings?
     /// Known when the title came from the New list; makes the where-to-watch lookup cheaper.
     var watchmodeId: Int?
+
+    /// Whether any of these services streams it, going by TMDB's list (so no Watchmode credits).
+    func streams(onAnyOf services: [Service]) -> Bool {
+        let selectedApps = Set(services.compactMap { StreamingApp.forWatchmodeService($0.name) })
+        if !selectedApps.isDisjoint(with: apps) { return true }
+        let names = Set(services.map { StreamingApp.comparable($0.name) })
+        return otherServices.contains { names.contains(StreamingApp.comparable($0)) }
+    }
 }
 
 /// Looks up titles on TMDB (services come from JustWatch), and scores from MDBList.
@@ -53,6 +61,13 @@ enum TitleFinder {
     static func title(_ type: MediaType, id: Int, cached: Ratings? = nil) async throws -> FoundTitle? {
         guard let key = Net.key("TMDBKey") else { throw LookupError.noKey("TMDB") }
         return try await title(type, id: id, key: key, cached: cached)
+    }
+
+    /// Finds a title on TMDB by its IMDb id. Nil if TMDB doesn't have it.
+    static func lookUp(imdbId: String) async throws -> IMDbMatch.Hit? {
+        guard let key = Net.key("TMDBKey") else { throw LookupError.noKey("TMDB") }
+        let match: IMDbMatch = try await tmdb("/find/\(Net.encoded(imdbId))", key, ["external_source": "imdb_id"])
+        return match.hit
     }
 
     private static func title(_ type: MediaType, id: Int, key: String, cached: Ratings?) async throws -> FoundTitle? {
@@ -127,6 +142,21 @@ struct SearchResponse: Decodable {
     }
     init(results: [Hit]) { self.results = results }
     enum CodingKeys: CodingKey { case results }
+}
+
+/// TMDB's /find reply: the same title as a movie or a series.
+struct IMDbMatch: Decodable {
+    struct Row: Decodable { let id: Int; let poster_path: String? }
+    struct Hit: Equatable { let type: MediaType; let tmdbId: Int; let posterURL: String? }
+    let movie_results, tv_results: [Row]?
+
+    var hit: Hit? {
+        func make(_ type: MediaType, _ row: Row?) -> Hit? {
+            row.map { Hit(type: type, tmdbId: $0.id,
+                          posterURL: $0.poster_path.map { "https://image.tmdb.org/t/p/w185" + $0 }) }
+        }
+        return make(.show, tv_results?.first) ?? make(.movie, movie_results?.first)
+    }
 }
 
 struct Details: Decodable {

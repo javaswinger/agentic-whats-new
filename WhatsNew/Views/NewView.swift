@@ -7,6 +7,11 @@ struct NewView: View {
     var body: some View {
         NavigationStack {
             List {
+                Text("Added in the last \(store.days) days")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 0))
                 if let problem = store.problem {
                     Section { Text(problem).foregroundStyle(Color("ErrorText")) }
                 }
@@ -40,9 +45,13 @@ struct NewView: View {
                 .foregroundStyle(.secondary)
                 .listRowBackground(Color.clear)
             }
+            .listSectionSpacing(.compact)
+            .contentMargins(.top, 0, for: .scrollContent)
+            .environment(\.defaultMinListRowHeight, 24)
             .scrollContentBackground(.hidden)
             .background(Color("AppBackground"))
-            .navigationTitle("New in \(store.days) days")
+            .navigationTitle("What's New")
+            .toolbarTitleDisplayMode(.inlineLarge)   // on the same row as the filter
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Picker("Show", selection: $store.filter) {
@@ -81,23 +90,33 @@ struct ReleaseRow: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            AsyncImage(url: release.posterURL.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() }
-                placeholder: { Color("ButtonFill") }
-                .frame(width: 50, height: 75)
-                .clipShape(RoundedRectangle(cornerRadius: 6))
-                .accessibilityHidden(true)
+            VStack(spacing: 6) {
+                AsyncImage(url: release.posterURL.flatMap(URL.init(string:))) { $0.resizable().scaledToFill() }
+                    placeholder: { Color("ButtonFill") }
+                    .frame(width: 50, height: 75)
+                    .clipShape(RoundedRectangle(cornerRadius: 6))
+                    .accessibilityHidden(true)
+                if let verdict = ratings?.verdict { VerdictIcon(verdict: verdict, size: 30) }
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(release.title).font(.headline)
                 HStack(spacing: 6) {
-                    if let app = StreamingApp.forWatchmodeService(release.serviceName) {
-                        AppIcon(app: app).frame(width: 18, height: 18)
-                    }
+                    ServiceIcon(name: release.serviceName, serviceId: release.serviceId).frame(width: 18, height: 18)
                     Text(subtitle).font(.subheadline).foregroundStyle(.secondary)
                 }
-                Text(scores).font(.caption).foregroundStyle(.secondary)
+                if let ratings, ratings.hasAny {
+                    StarRow(ratings: ratings, size: 24, countBelow: true)
+                } else {
+                    Text(noStars).font(.caption).foregroundStyle(.secondary)
+                }
             }
         }
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 62 }   // lines start at the text, not the verdict icon
         .task { await store.loadRatings(release.mediaType, release.tmdbId) }
+    }
+
+    private var ratings: Ratings? {
+        release.tmdbId.flatMap { store.cachedRatings(release.mediaType, $0) }
     }
 
     private var subtitle: String {
@@ -107,9 +126,10 @@ struct ReleaseRow: View {
         return parts.joined(separator: " · ")
     }
 
-    private var scores: String {
-        guard let id = release.tmdbId else { return "No scores available" }
+    /// Why there are no stars.
+    private var noStars: String {
+        guard release.tmdbId != nil else { return "No scores available" }
         guard TitleFinder.hasScores else { return "Add an MDBList key for scores" }
-        return store.cachedRatings(release.mediaType, id)?.summary ?? "Loading scores…"
+        return ratings == nil ? "Loading scores…" : "Not rated yet"
     }
 }

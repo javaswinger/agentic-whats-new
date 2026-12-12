@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.1.0 (2026-12-12)
+
+- **Stars:** all of a title's scores averaged into five stars (five full stars is 100%, to the nearest half), with the total number of ratings. "+" means a site gave a score without its count
+- **Verdict** under each poster: green check (4 stars or more, watch), yellow minus (3 or 3½, maybe), red minus-circle (less, don't bother). None if there are no scores. Icons are Font Awesome 4.7
+- **Find it** shows titles on your services; a button shows the rest. New already showed only your services
+- Settings: any service shows its icon when it's switched on (Watchmode's logo), not only our nine. The logos also show in New and Where to watch
+- The description is shown in full
+- A site with no score leaves an empty space, so each score keeps its place (IMDb is always top right). If no site has a score, the card says "Not rated yet"
+- The dot beside each score is now a circle filled to match it: 66% fills about two thirds. The color still means good, mixed or bad
+- Fixed: some new titles (such as Garfield on Paramount+) said "TMDB isn't working right now" and Try Again never helped. Watchmode had sent 0 as their TMDB id; the app now finds them by IMDb id. A title TMDB really doesn't have now says so
+- New: each title shows large stars with the number of ratings below, instead of a line of individual scores (those are on the title's page). The verdict icons are larger
+- New app icon: a glowing teal play button with a gold sparkle, replacing the camera. The candidates are in `docs/icon-concepts`
+- Titles at the top of each tab are in the Limelight font. The New tab is headed "What's New", with the number of days below, on the same row as the All/Movies/Series button
+- Metascore and MC Users show their number of reviews and ratings
+
 ## 1.0.0 (2026-12-11)
 
 First version that builds and works on the iPhone, ready for everyday use.

@@ -44,6 +44,8 @@ final class AppStore: ObservableObject {
         releases = load([Release].self, Keys.releases) ?? []
         lastFetch = d.object(forKey: Keys.lastFetch) as? Date
         fetchedDays = d.object(forKey: Keys.fetchedDays) as? Int
+        // Lists saved before 1.1.0 could hold TMDB id 0, which never opens: fetch a new list.
+        if releases.contains(where: { $0.tmdbId == 0 }) { lastFetch = nil }
         let savedDays = d.integer(forKey: Keys.days)
         days = savedDays > 0 ? savedDays : 14
         let weekAgo = Date().addingTimeInterval(-7 * 24 * 3600)
@@ -81,12 +83,24 @@ final class AppStore: ObservableObject {
         allServices.filter { selectedServiceIds.contains($0.id) }
     }
 
+    func logoURL(serviceId: Int?) -> URL? {
+        allServices.first { $0.id == serviceId }?.logoURL.flatMap(URL.init(string:))
+    }
+
+    /// Whether a title streams on a chosen service. With none chosen (or the list not loaded), everything counts.
+    func isOnMyServices(_ title: FoundTitle) -> Bool {
+        let mine = selectedServices
+        return mine.isEmpty || title.streams(onAnyOf: mine)
+    }
+
     // MARK: - Services and new releases (Watchmode)
 
     func loadServicesIfNeeded() async {
         let fetched = UserDefaults.standard.object(forKey: Keys.servicesDate) as? Date
         let stale = fetched.map { Date().timeIntervalSince($0) > 7 * 24 * 3600 } ?? true
-        guard allServices.isEmpty || stale else { return }
+        // Also true for an empty list, and for one saved before logos were kept.
+        let noLogos = allServices.allSatisfy { $0.logoURL == nil }
+        guard noLogos || stale else { return }
         do {
             allServices = try await Watchmode.services()
                 .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
@@ -117,7 +131,7 @@ final class AppStore: ObservableObject {
                 truncated = truncated || items.count >= Watchmode.releaseLimit
             }
             var seen = Set<String>()
-            releases = all.filter { seen.insert($0.id).inserted }
+            releases = await Self.fillingInTMDBIds(all.filter { seen.insert($0.id).inserted })
             possiblyTruncated = truncated
             lastFetch = Date()
             fetchedDays = days
@@ -128,6 +142,19 @@ final class AppStore: ObservableObject {
         } catch {
             problem = error.localizedDescription
         }
+    }
+
+    /// Watchmode doesn't know the TMDB id of some brand-new titles, but usually sends the IMDb id. TMDB is free to ask.
+    private static func fillingInTMDBIds(_ releases: [Release]) async -> [Release] {
+        var releases = releases
+        for i in releases.indices where releases[i].tmdbId == nil {
+            guard let imdb = releases[i].imdbId, !imdb.isEmpty,
+                  let hit = try? await TitleFinder.lookUp(imdbId: imdb) else { continue }
+            releases[i].tmdbId = hit.tmdbId
+            releases[i].mediaType = hit.type
+            releases[i].posterURL = releases[i].posterURL ?? hit.posterURL
+        }
+        return releases
     }
 
     // MARK: - Scores (MDBList), cached for a day

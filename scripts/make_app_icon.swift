@@ -1,102 +1,96 @@
-// Draws the app icon (light, dark and tinted): a video camera on a tripod with a star on its body,
-// in the spirit of Font Awesome's video-camera, in TV Remote's flat teal style.
+// Draws the app icon (light, dark and tinted): a glowing teal play button with a gold "new" sparkle.
+// The idea came from Gemini; the other candidates are in docs/icon-concepts (scripts/icon_concepts.swift).
 // Run: swift scripts/make_app_icon.swift
 import AppKit
 
 let dir = "WhatsNew/Resources/Assets.xcassets/AppIcon.appiconset"
 let size: CGFloat = 1024
+let space = CGColorSpace(name: CGColorSpace.sRGB)!
 
 func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
             blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
 
-struct Palette { let background: CGColor?; let camera, mount, badge, star: CGColor }
+/// Background from top to bottom; nil for the tinted icon, which is grayscale on transparent (iOS adds the tint).
+struct Palette { let background: (top: CGColor, bottom: CGColor)? }
 
-let light = Palette(background: rgb(0x13918A), camera: rgb(0xFFFFFF), mount: rgb(0x0B5560),
-                    badge: rgb(0x0B5560), star: rgb(0xFFD34E))
-let dark = Palette(background: rgb(0x0E1A1C), camera: rgb(0x3CCFC4), mount: rgb(0x13918A),
-                   badge: rgb(0x0B5560), star: rgb(0xFFD34E))
-// Tinted icons are grayscale on transparent; iOS applies the tint.
-// The camera is drawn solid and faded as a whole, so overlapping shapes don't show seams.
-let tinted = Palette(background: nil, camera: rgb(0xFFFFFF), mount: rgb(0xFFFFFF),
-                     badge: rgb(0x000000, 0.0), star: rgb(0xFFFFFF))
-let tintedCameraAlpha: CGFloat = 0.6
+let light = Palette(background: (rgb(0x1D3235), rgb(0x0A1416)))
+let dark = Palette(background: (rgb(0x101C1E), rgb(0x04090A)))
+let tinted = Palette(background: nil)
 
-func roundedRect(_ c: CGContext, _ r: CGRect, _ radius: CGFloat) {
-    c.addPath(CGPath(roundedRect: r, cornerWidth: radius, cornerHeight: radius, transform: nil))
-    c.fillPath()
+func gradient(_ c: CGContext, _ a: CGColor, _ b: CGColor, from: CGPoint, to: CGPoint) {
+    c.drawLinearGradient(CGGradient(colorsSpace: space, colors: [a, b] as CFArray, locations: [0, 1])!,
+                         start: from, end: to, options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 }
 
-func star(_ c: CGContext, center p: CGPoint, radius r: CGFloat) {
-    let path = CGMutablePath()
-    for i in 0..<10 {
-        let angle = CGFloat.pi / 2 + CGFloat(i) * .pi / 5, rad = i % 2 == 0 ? r : r * 0.45
-        let point = CGPoint(x: p.x + cos(angle) * rad, y: p.y + sin(angle) * rad)
-        i == 0 ? path.move(to: point) : path.addLine(to: point)
-    }
-    path.closeSubpath()
+func fill(_ c: CGContext, _ path: CGPath, _ color: CGColor, glow: CGColor? = nil, blur: CGFloat = 0) {
+    c.saveGState()
+    if let glow { c.setShadow(offset: .zero, blur: blur, color: glow) }
+    c.setFillColor(color)
     c.addPath(path)
     c.fillPath()
+    c.restoreGState()
+}
+
+/// A triangle pointing right, with rounded corners.
+func playTriangle(center p: CGPoint, radius r: CGFloat, corner: CGFloat) -> CGPath {
+    let points = (0..<3).map { i -> CGPoint in
+        let angle = CGFloat(i) * 2 * .pi / 3
+        return CGPoint(x: p.x + cos(angle) * r, y: p.y + sin(angle) * r)
+    }
+    let path = CGMutablePath()
+    path.move(to: CGPoint(x: (points[0].x + points[1].x) / 2, y: (points[0].y + points[1].y) / 2))
+    for i in 1...3 { path.addArc(tangent1End: points[i % 3], tangent2End: points[(i + 1) % 3], radius: corner) }
+    path.closeSubpath()
+    return path
+}
+
+/// A four-pointed sparkle.
+func sparkle(center p: CGPoint, radius r: CGFloat) -> CGPath {
+    let path = CGMutablePath()
+    path.move(to: CGPoint(x: p.x, y: p.y + r))
+    for i in 1...4 {
+        let angle = CGFloat.pi / 2 - CGFloat(i) * .pi / 2, between = angle + .pi / 4
+        path.addQuadCurve(to: CGPoint(x: p.x + cos(angle) * r, y: p.y + sin(angle) * r),
+                          control: CGPoint(x: p.x + cos(between) * r * 0.16, y: p.y + sin(between) * r * 0.16))
+    }
+    path.closeSubpath()
+    return path
 }
 
 func draw(_ palette: Palette, to name: String) {
     let c = CGContext(data: nil, width: Int(size), height: Int(size), bitsPerComponent: 8, bytesPerRow: 0,
-                      space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                      space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
     // Core Graphics puts the origin bottom left; y values count from the bottom.
-    if let bg = palette.background {
-        c.setFillColor(bg)
-        c.fill(CGRect(x: 0, y: 0, width: size, height: size))
-    }
-    // Everything below is drawn from the camera body's bottom-left corner; body and lens span
-    // 560 across, tripod to body top 610 high, so this origin centers the drawing.
-    c.translateBy(x: 232, y: 557)
-    let isTinted = palette.background == nil
-    if isTinted {
-        c.setAlpha(tintedCameraAlpha)
-        c.beginTransparencyLayer(auxiliaryInfo: nil)
-    }
+    let button = CGRect(x: 192, y: 172, width: 600, height: 600)
+    let disc = CGPath(ellipseIn: button, transform: nil)
+    let play = playTriangle(center: CGPoint(x: 516, y: 472), radius: 205, corner: 34)
+    let spark = sparkle(center: CGPoint(x: 788, y: 786), radius: 150)
 
-    // Tripod legs
-    c.setStrokeColor(palette.camera)
-    c.setLineWidth(40)
-    c.setLineCap(.round)
-    let top = CGPoint(x: 200, y: -40)
-    for foot in [CGPoint(x: 30, y: -330), CGPoint(x: 200, y: -350), CGPoint(x: 370, y: -330)] {
-        c.move(to: top)
-        c.addLine(to: foot)
-        c.strokePath()
-    }
-    // Tripod head
-    c.setFillColor(palette.mount)
-    roundedRect(c, CGRect(x: 140, y: -70, width: 120, height: 90), 20)
-    // Body
-    c.setFillColor(palette.camera)
-    roundedRect(c, CGRect(x: 0, y: 0, width: 400, height: 260), 56)
-    // Lens, flaring out to the right
-    let lens = CGMutablePath()
-    lens.move(to: CGPoint(x: 380, y: 90))
-    lens.addLine(to: CGPoint(x: 560, y: 10))
-    lens.addLine(to: CGPoint(x: 560, y: 250))
-    lens.addLine(to: CGPoint(x: 380, y: 170))
-    lens.closeSubpath()
-    c.addPath(lens)
-    c.fillPath()
-    // Star badge on the body. The tinted icon cuts the badge out so the star stands alone.
-    let badge = CGRect(x: 100, y: 30, width: 200, height: 200)
-    if isTinted {
-        c.setBlendMode(.clear)
-        c.fillEllipse(in: badge)
-        c.setBlendMode(.normal)
-        c.endTransparencyLayer()
-        c.setAlpha(1)
+    if let background = palette.background {
+        gradient(c, background.top, background.bottom, from: CGPoint(x: 0, y: size), to: .zero)
+        fill(c, disc, rgb(0x13918A), glow: rgb(0x2FD6C8, 0.55), blur: 110)
+        c.saveGState()
+        c.addPath(disc)
+        c.clip()
+        gradient(c, rgb(0x5FE6DA), rgb(0x0E6F74), from: CGPoint(x: button.minX, y: button.maxY),
+                 to: CGPoint(x: button.maxX, y: button.minY))
+        c.restoreGState()
+        // Rim, like the edge of a glass button
+        c.setStrokeColor(rgb(0xFFFFFF, 0.4))
+        c.setLineWidth(14)
+        c.strokeEllipse(in: button.insetBy(dx: 7, dy: 7))
+        fill(c, play, rgb(0xFFFFFF))
+        fill(c, spark, rgb(0xFFD34E), glow: rgb(0xFFD34E, 0.7), blur: 50)
     } else {
-        c.setFillColor(palette.badge)
-        c.fillEllipse(in: badge)
+        // The triangle is cut out of a fainter button, so it and the sparkle stay clear in any tint.
+        fill(c, disc, rgb(0xFFFFFF, 0.6))
+        c.setBlendMode(.clear)
+        fill(c, play, rgb(0x000000))
+        c.setBlendMode(.normal)
+        fill(c, spark, rgb(0xFFFFFF))
     }
-    c.setFillColor(palette.star)
-    star(c, center: CGPoint(x: 200, y: 125), radius: 86)
 
     let rep = NSBitmapImageRep(cgImage: c.makeImage()!)
     try! rep.representation(using: .png, properties: [:])!.write(to: URL(fileURLWithPath: "\(dir)/\(name)"))

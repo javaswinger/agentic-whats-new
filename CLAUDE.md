@@ -11,6 +11,10 @@ Sibling of `../agentic-tv-remote`: **Find it** (`WhatsNew/Find/`) was extracted 
 - "New" means **newly added** to a service (Watchmode `releases`), not newly released. Movies and series.
 - The service list is editable in Settings and starts with all nine apps we use, selected: TV Remote's five (Netflix, Hulu, Prime, Apple TV, YouTube) plus Disney+, HBO Max, Paramount+ and Peacock. Matched by simplified name (`StreamingApp.forWatchmodeService`); only each service's own app counts, not versions sold through Amazon, Apple TV or Roku channels.
 - Where to watch shows **every** US service as a link (Watchmode `title/{id}/sources`), including ones we don't have, such as AMC+ or Starz. TMDB's service names are the fallback.
+- Find it shows titles on the chosen services, with a button for the rest. Filtered with TMDB's services, not Watchmode's, to save credits.
+- Stars: unweighted average of the scores that exist, to the nearest half, with the total number of ratings. The verdict under the poster comes from the stars (4+ watch, 3+ maybe), so they never disagree.
+- The New list shows only stars, the number of ratings and the verdict; individual scores there were noise. They belong on the title card.
+- A missing score leaves its place empty in the grid; the other scores never move.
 - Scores: Rotten Tomatoes (Tomatometer and Popcornmeter), IMDb, Metascore, Metacritic user score, Letterboxd, all from MDBList. OMDb was ruled out (TV Remote found it returns no Rotten Tomatoes scores).
 - Free limits drive the caching: Watchmode 2,500 credits a month, MDBList reportedly 1,000 requests a day. Don't add per-title Watchmode calls to lists.
 

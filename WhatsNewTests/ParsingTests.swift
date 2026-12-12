@@ -28,13 +28,11 @@ struct MDBListTests {
         #expect(r.letterboxd == 3.6)
         #expect(r.rottenTomatoesPage == URL(string: "https://www.rottentomatoes.com/m/some_title"))
         #expect(r.imdbPage == URL(string: "https://www.imdb.com/title/tt0903747/"))
-        #expect(r.summary == "RT 72% (Popcorn 72%) · IMDb 7.3 · Metascore 72 (user 5.8) · Letterboxd 3.6")
     }
 
     @Test func newTitlesOftenHaveNoScores() throws {
         let r = try MDBList.parse(Data(#"{"ratings": [{"source": "imdb", "value": null}]}"#.utf8))
         #expect(!r.hasAny)
-        #expect(r.summary == "Not rated yet")
     }
 }
 
@@ -124,5 +122,97 @@ struct AppTests {
         #expect(RatingText.count(207, "Review") == "207 Reviews")
         #expect(RatingText.count(250_000, "Rating", plus: true) == "250K+ Ratings")
         #expect(RatingText.count(nil, "Review") == nil)
+    }
+}
+
+struct StarTests {
+    /// Trimmed from MDBList's real reply for "It's Florida, Man", December 2026.
+    @Test func missingScoresStayOutOfTheAverage() throws {
+        let json = """
+        {"ratings": [
+          {"source": "imdb", "value": 6.4, "score": 64, "votes": 2595, "url": 107},
+          {"source": "metacritic", "value": 65, "score": 65, "votes": 6, "url": "/its-florida-man"},
+          {"source": "metacriticuser", "value": 6.5, "score": 65.0, "votes": 11, "url": null},
+          {"source": "tomatoes", "value": null, "score": null, "votes": null, "url": "/tv/its_florida_man"},
+          {"source": "popcorn", "value": 66, "score": 66, "votes": null, "url": "/tv/its_florida_man"},
+          {"source": "letterboxd", "value": null, "score": null, "votes": null, "url": null}
+        ]}
+        """
+        let r = try MDBList.parse(Data(json.utf8))
+        #expect(r.tomatometer == nil)
+        #expect(r.letterboxd == nil)
+        #expect(r.average == 65)            // (64 + 65 + 65 + 66) / 4
+        #expect(r.stars == 3.5)
+        #expect(r.verdict == .maybe)
+        #expect(r.countText == "2,612+ Ratings")   // the Popcornmeter came without a count
+    }
+
+    @Test(arguments: [(100.0, 5.0, Verdict.watch), (75, 4, .watch), (74, 3.5, .maybe), (55, 3, .maybe),
+                      (54, 2.5, .skip), (0, 0, .skip)])
+    func starsAndVerdict(_ score: Double, _ stars: Double, _ verdict: Verdict) {
+        let r = Ratings(tomatometer: score, criticsCount: 5)
+        #expect(r.stars == stars)
+        #expect(r.verdict == verdict)
+        #expect(r.countText == "5 Ratings")
+    }
+
+    @Test func everyScaleReachesFiveStars() {
+        let r = Ratings(tomatometer: 100, popcornmeter: 100, imdb: 10, metascore: 100, metacriticUser: 10, letterboxd: 5)
+        #expect(r.average == 100)
+        #expect(Ratings().stars == nil)
+        #expect(Ratings().verdict == nil)
+    }
+
+    @Test func aZeroNobodyVotedForIsNoScore() throws {
+        let r = try MDBList.parse(Data(#"{"ratings": [{"source": "imdb", "value": 0, "votes": 0}, {"source": "tomatoes", "value": 0, "votes": 12}]}"#.utf8))
+        #expect(r.imdb == nil)
+        #expect(r.tomatometer == 0)
+    }
+}
+
+struct MyServicesTests {
+    private func title(apps: [String] = [], other: [String] = []) -> FoundTitle {
+        FoundTitle(id: "tv-1", tmdbId: 1, mediaType: .show, name: "T", originalName: nil, summary: "", overview: "",
+                   posterURL: nil, apps: StreamingApp.all.filter { apps.contains($0.name) },
+                   otherServices: other, rentOrBuy: ["Apple TV"])
+    }
+
+    @Test func readsServiceLogos() throws {
+        let json = #"[{"id": 203, "name": "Netflix", "type": "sub", "logo_100px": "https://example.com/n.png"}, {"id": 1, "name": "X", "type": "free"}]"#
+        let services = try Watchmode.parseServices(Data(json.utf8))
+        #expect(services.map(\.logoURL) == ["https://example.com/n.png", nil])
+    }
+
+    @Test func matchesOnlyChosenServices() {
+        let mine = [Service(id: 203, name: "Netflix", type: "sub"), Service(id: 378, name: "AMC+", type: "sub"),
+                    Service(id: 253, name: "Shudder (Via Amazon Prime)", type: "sub")]
+        #expect(title(apps: ["Netflix"]).streams(onAnyOf: mine))
+        #expect(!title(apps: ["Hulu"]).streams(onAnyOf: mine))
+        #expect(title(other: ["AMC Plus"]).streams(onAnyOf: mine))
+        #expect(title(other: ["Shudder Amazon Channel"]).streams(onAnyOf: mine))
+        #expect(!title(other: ["Shudder", "AMC"]).streams(onAnyOf: mine))
+        #expect(!title().streams(onAnyOf: mine))   // only to rent or buy
+    }
+}
+
+struct MissingTMDBIdTests {
+    /// Watchmode's real row for Garfield, December 2026: TMDB id 0 and an empty type.
+    @Test func zeroIsNotATMDBId() throws {
+        let json = """
+        {"releases": [{"id": 3319551, "title": "Garfield", "type": "tv_series", "imdb_id": "tt40476444", "tmdb_id": 0,
+          "tmdb_type": "", "season_number": null, "poster_url": null, "source_release_date": "2026-12-11",
+          "source_id": 444, "source_name": "Paramount Plus", "is_original": 0}]}
+        """
+        let release = try #require(try Watchmode.parseReleases(Data(json.utf8)).first)
+        #expect(release.tmdbId == nil)
+        #expect(release.imdbId == "tt40476444")
+        #expect(release.mediaType == .show)
+    }
+
+    @Test func findsTheTitleByIMDbId() throws {
+        let json = #"{"movie_results": [], "person_results": [], "tv_results": [{"id": 255834, "name": "Garfield", "poster_path": "/p.jpg"}]}"#
+        let hit = try JSONDecoder().decode(IMDbMatch.self, from: Data(json.utf8)).hit
+        #expect(hit == .init(type: .show, tmdbId: 255834, posterURL: "https://image.tmdb.org/t/p/w185/p.jpg"))
+        #expect(try JSONDecoder().decode(IMDbMatch.self, from: Data(#"{"movie_results": [], "tv_results": []}"#.utf8)).hit == nil)
     }
 }

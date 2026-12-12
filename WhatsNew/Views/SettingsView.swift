@@ -23,8 +23,10 @@ struct SettingsView: View {
                     ForEach(services) { service in
                         Toggle(isOn: binding(service.id)) {
                             HStack(spacing: 10) {
-                                if let app = StreamingApp.forWatchmodeService(service.name) {
-                                    AppIcon(app: app).frame(width: 28, height: 28)
+                                // Our apps always show their icon; the other 200 or so load theirs once chosen.
+                                if store.selectedServiceIds.contains(service.id)
+                                    || StreamingApp.forWatchmodeService(service.name) != nil {
+                                    ServiceIcon(name: service.name, serviceId: service.id).frame(width: 28, height: 28)
                                 }
                                 VStack(alignment: .leading) {
                                     Text(service.name)
@@ -37,7 +39,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Your services (\(store.selectedServiceIds.count))")
                 } footer: {
-                    Text("The New list shows titles added to these. Chosen services are listed first. Find it always shows every service.")
+                    Text("The New list shows titles added to these. Chosen services are listed first. Find it lists titles on these first, and can show the rest.")
                 }
 
                 Section {
@@ -66,6 +68,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Color("AppBackground"))
             .navigationTitle("Settings")
+            .toolbarTitleDisplayMode(.inlineLarge)
             .task { await store.loadServicesIfNeeded() }
             .onChange(of: store.days) { _, _ in Task { await store.refreshReleases(force: true) } }
         }

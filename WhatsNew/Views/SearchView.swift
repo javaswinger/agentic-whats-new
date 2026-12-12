@@ -8,6 +8,7 @@ struct SearchView: View {
     @State private var titles: [FoundTitle]?
     @State private var problem: String?
     @State private var searching = false
+    @State private var showOthers = false
     @FocusState private var fieldFocused: Bool
 
     var body: some View {
@@ -18,6 +19,8 @@ struct SearchView: View {
             }
             .background(Color("AppBackground"))
             .navigationTitle("Find it")
+            .toolbarTitleDisplayMode(.inlineLarge)
+            .task { await store.loadServicesIfNeeded() }   // to know which results are on our services
             .onAppear { if titles == nil && problem == nil { fieldFocused = true } }
         }
     }
@@ -38,7 +41,20 @@ struct SearchView: View {
                             .foregroundStyle(.secondary)
                             .padding(.top, 40)
                     }
-                    ForEach(titles) { FindCard(title: $0) }
+                    let mine = titles.filter { store.isOnMyServices($0) }
+                    let others = titles.filter { !store.isOnMyServices($0) }
+                    if mine.isEmpty && !others.isEmpty {
+                        Text("No results for \u{201C}\(searched)\u{201D} on your services.")
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 40)
+                    }
+                    ForEach(mine) { FindCard(title: $0) }
+                    if !others.isEmpty {
+                        Button(showOthers ? "Hide titles not on your services"
+                               : "Show \(others.count) not on your services") { showOthers.toggle() }
+                            .font(.subheadline)
+                        if showOthers { ForEach(others) { FindCard(title: $0) } }
+                    }
                     if !titles.isEmpty { Credits() }
                 } else {
                     ContentUnavailableView("Find a title", systemImage: "magnifyingglass",
@@ -103,6 +119,7 @@ struct SearchView: View {
         fieldFocused = false
         searched = text
         problem = nil
+        showOthers = false
         searching = true
         defer { searching = false }
         do {

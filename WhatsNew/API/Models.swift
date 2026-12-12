@@ -22,6 +22,7 @@ struct Service: Codable, Identifiable, Hashable {
     let id: Int
     let name: String
     let type: String          // sub, free, tve, purchase
+    var logoURL: String?
 }
 
 /// One place to watch a title, with a link straight to it on that service (from Watchmode).
@@ -65,6 +66,8 @@ struct WatchOption: Codable, Hashable, Identifiable {
     /// Opens the title on that service (its app, if installed and it supports links).
     let link: URL
     var price: Double?
+    /// Watchmode's number for the service, to find its logo.
+    var serviceId: Int?
 
     var id: String { "\(name)|\(kind.rawValue)" }
 
@@ -78,10 +81,12 @@ struct WatchOption: Codable, Hashable, Identifiable {
 struct Release: Codable, Identifiable, Hashable {
     let watchmodeId: Int
     let title: String
-    let mediaType: MediaType
-    let tmdbId: Int?
+    var mediaType: MediaType
+    /// Nil when Watchmode doesn't know it; then `imdbId` is used to look it up on TMDB.
+    var tmdbId: Int?
+    var imdbId: String?
     let season: Int?
-    let posterURL: String?
+    var posterURL: String?
     let date: String           // YYYY-MM-DD
     let serviceId: Int
     let serviceName: String
@@ -99,7 +104,9 @@ struct Ratings: Codable, Hashable {
     var imdb: Double?               // /10
     var imdbCount: Int?
     var metascore: Double?          // /100
+    var metascoreCount: Int?
     var metacriticUser: Double?     // /10
+    var metacriticUserCount: Int?
     var letterboxd: Double?         // /5
     var letterboxdCount: Int?
     var rottenTomatoesPath: String?
@@ -108,27 +115,6 @@ struct Ratings: Codable, Hashable {
 
     var hasAny: Bool {
         [tomatometer, popcornmeter, imdb, metascore, metacriticUser, letterboxd].contains { $0 != nil }
-    }
-
-    /// One line for lists, in the order Google shows them:
-    /// "RT 72% (Popcorn 72%) · IMDb 7.3 · Metascore 72 (user 5.8) · Letterboxd 3.6"
-    var summary: String {
-        var parts: [String] = []
-        switch (tomatometer, popcornmeter) {
-        case let (t?, p?): parts.append("RT \(Int(t))% (Popcorn \(Int(p))%)")
-        case let (t?, nil): parts.append("RT \(Int(t))%")
-        case let (nil, p?): parts.append("Popcorn \(Int(p))%")
-        default: break
-        }
-        if let imdb { parts.append("IMDb " + Self.one(imdb)) }
-        switch (metascore, metacriticUser) {
-        case let (m?, u?): parts.append("Metascore \(Int(m)) (user \(Self.one(u)))")
-        case let (m?, nil): parts.append("Metascore \(Int(m))")
-        case let (nil, u?): parts.append("Metacritic user \(Self.one(u))")
-        default: break
-        }
-        if let letterboxd { parts.append("Letterboxd " + Self.one(letterboxd)) }
-        return parts.isEmpty ? "Not rated yet" : parts.joined(separator: " · ")
     }
 
     static func one(_ value: Double) -> String { String(format: "%.1f", value) }
@@ -148,6 +134,7 @@ enum LookupError: LocalizedError {
     case offline
     case unavailable(String)
     case rateLimited(String)
+    case notFound(String)
 
     var errorDescription: String? {
         switch self {
@@ -155,6 +142,7 @@ enum LookupError: LocalizedError {
         case .badKey(let s): return "\(s) didn't accept the key."
         case .offline: return "Can't reach the internet. Check the iPhone's connection."
         case .unavailable(let s): return "\(s) isn't working right now. Try again in a minute."
+        case .notFound(let s): return "\(s) doesn't have this title."
         case .rateLimited(let s): return "\(s) says too many requests. Try again later."
         }
     }
@@ -189,6 +177,7 @@ enum Net {
         switch (response as? HTTPURLResponse)?.statusCode ?? 0 {
         case 200..<300: return data
         case 401, 403: throw LookupError.badKey(service)
+        case 404: throw LookupError.notFound(service)
         case 429: throw LookupError.rateLimited(service)
         default: throw LookupError.unavailable(service)
         }

@@ -48,7 +48,8 @@ enum MDBList {
         var out = Ratings()
         out.imdbId = response.ids?.imdb
         for r in response.ratings ?? [] {
-            guard let value = r.value else { continue }
+            // No value, or a zero nobody voted for, means no rating there.
+            guard let value = r.value, value > 0 || (r.votes ?? 0) > 0 else { continue }
             switch r.source.lowercased() {
             case "tomatoes":
                 out.tomatometer = value
@@ -62,8 +63,10 @@ enum MDBList {
                 out.imdbCount = r.votes
             case "metacritic":
                 out.metascore = value
+                out.metascoreCount = r.votes
             case "metacriticuser":
                 out.metacriticUser = value > 10 ? value / 10 : value   // keep it out of 10
+                out.metacriticUserCount = r.votes
             case "letterboxd":
                 out.letterboxd = value
                 out.letterboxdCount = r.votes

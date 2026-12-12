@@ -31,9 +31,12 @@ targets:
       path: WhatsNew/Info.plist
       properties:
         CFBundleDisplayName: What's New
-        CFBundleShortVersionString: "1.0.0"
+        CFBundleShortVersionString: "1.1.0"
         CFBundleVersion: "1"
         UILaunchScreen: {}
+        UIAppFonts:
+          - FontAwesome.otf
+          - Limelight-Regular.ttf
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         TMDBKey: $(TMDB_KEY)

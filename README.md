@@ -6,11 +6,13 @@ It's the second app built entirely with Claude agentic coding, after [agentic-tv
 
 | Tab          | What it does                                                                                                                             |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **New**      | Movies and series added in the last 7, 14 or 30 days to the services you choose, newest first, with scores                               |
-| **Find it**  | Search a title (type or dictate): scores and where to watch                                                                              |
+| **New**      | Movies and series added in the last 7, 14 or 30 days to the services you choose, newest first, with stars                                |
+| **Find it**  | Search a title (type or dictate): scores and where to watch. Titles on your services show first; a button shows the rest                                                                              |
 | **Settings** | Pick your services (the list is editable; it starts with Netflix, Hulu, Prime, Apple TV, YouTube, Disney+, HBO Max, Paramount+ and Peacock), the number of days, and key status |
 
-**Scores**, in Google's order: Rotten Tomatoes Tomatometer (critics) and Popcornmeter (audience), IMDb, Metascore, Metacritic user score, Letterboxd. "–" means no score yet, which is common for titles only a few days old. Each score opens that site.
+**Scores**, in Google's order: Rotten Tomatoes Tomatometer (critics) and Popcornmeter (audience), IMDb, Metascore, Metacritic user score, Letterboxd. A site with no score leaves an empty space, which is common for titles only a few days old. Each score opens that site. The circle beside a score is filled to match it (66% fills about two thirds), and is green, yellow or red for good, mixed or bad.
+
+**Stars** are the plain average of those scores, each turned into a percentage: five full stars is 100%, to the nearest half. Every site counts the same for now (`Ratings.average` is where weights would go). The number beside them adds up every site's reviews and ratings; "+" means a site gave a score but not its count. The icon under the poster follows the stars: green check for 4 or more (watch), yellow minus for 3 or 3½ (maybe), red minus-circle for less (don't bother).
 
 **Where to watch** lists every US service with the title, not only yours (AMC+, Starz, rentals…). Each row is a link to the title on that service; if the service's app is installed, iOS usually opens the app.
 
@@ -58,7 +60,7 @@ Base `https://api.watchmode.com/v1/`, key in the `X-API-Key` header.
 
 | Call                                              | Used for                      | Notes                                                                                                                                      |
 | ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET sources/?regions=US&types=sub,free,tve`      | The Settings list of services | Refreshed weekly                                                                                                                           |
+| `GET sources/?regions=US&types=sub,free,tve`      | The Settings list of services | Refreshed weekly. `logo_100px` is the service's icon                                                                                                                           |
 | `GET releases/?start_date=…&end_date=…&limit=250` | The New list                  | All services at once; the app keeps the ones you chose. At most 250 per call, hence 3-day pieces                                           |
 | `GET title/{id}/sources/?regions=US`              | Where-to-watch links          | `id` = Watchmode id, or `movie-278` / `tv-1396` for a TMDB id. Each row has `name`, `type` (sub, free, tve, rent, buy), `web_url`, `price` |
 
@@ -66,7 +68,9 @@ Rows for the same service and kind (SD, HD, 4K) are merged, keeping the lowest p
 
 ### TMDB: search and details
 
-Same calls as TV Remote's Find it: `GET /search/multi?query=…` (movies and series only, best match first, top 8) and `GET /{movie|tv}/{id}?append_to_response=watch/providers` for the summary, poster and US services (from JustWatch). The service names are shown until Watchmode's links arrive, or if there's no Watchmode key.
+Same calls as TV Remote's Find it: `GET /search/multi?query=…` (movies and series only, best match first, top 8) and `GET /{movie|tv}/{id}?append_to_response=watch/providers` for the summary, poster and US services (from JustWatch). These services also decide which Find it results are on your services, matched by name, so filtering costs no Watchmode credits. The service names are shown until Watchmode's links arrive, or if there's no Watchmode key.
+
+Watchmode sends `tmdb_id: 0` for some brand-new titles. For those, `GET /find/{imdb id}?external_source=imdb_id` gives the TMDB id and poster when the New list refreshes.
 
 ### MDBList: scores
 
@@ -77,11 +81,11 @@ Same calls as TV Remote's Find it: `GET /search/multi?query=…` (movies and ser
 | `tomatoes`       | Tomatometer % (with review count and the Rotten Tomatoes page) |
 | `popcorn`        | Popcornmeter %                                                 |
 | `imdb`           | IMDb /10                                                       |
-| `metacritic`     | Metascore /100                                                 |
+| `metacritic`     | Metascore /100 (with review count)                                                 |
 | `metacriticuser` | Metacritic user score /10 (sent as 58 or 5.8; shown as 5.8)    |
 | `letterboxd`     | Letterboxd /5                                                  |
 
-Values can be numbers, strings or null; anything unreadable is skipped.
+Values can be numbers, strings or null; anything unreadable is skipped, and so is a 0 with no votes. `votes` can be missing even when there is a score (seen on `popcorn`).
 
 Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known titles (TV Remote's notes) and has no Popcornmeter, Metacritic user score or Letterboxd. The Letterboxd API is by request only.
 
@@ -92,7 +96,7 @@ Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known title
 - `WhatsNew/Store/AppStore.swift`: settings and caching
 - `WhatsNew/Views/`: New, Find it, title card, settings
 - `WhatsNewTests/`: parsing and date tests
-- `scripts/make_app_icon.swift`: draws the app icon (a video camera on a tripod with a star; light, dark and tinted) in TV Remote's style
+- `scripts/make_app_icon.swift`: draws the app icon (a teal play button with a gold sparkle; light, dark and tinted). `scripts/icon_concepts.swift` draws the other candidates, kept in `docs/icon-concepts/`
 - `project.yml`: XcodeGen project
 
 ## Status and open questions
@@ -101,8 +105,10 @@ Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known title
 - [ ] Does Watchmode's `releases` list include older titles newly added to a service, or mostly premieres and new seasons? If mostly premieres, the "changes" feeds are the next thing to try
 - [ ] How often the 250-per-call limit is hit with 3-day pieces
 - [ ] Which services' links open their iPhone app rather than the website
+- [ ] Whether the star average should be weighted, and whether 4 and 3 stars are the right cut-offs for watch and maybe
+- [ ] How often TMDB and Watchmode name a service differently enough that Find it hides a title you can watch
 - [x] App icon (`scripts/make_app_icon.swift`)
 
 ## Credits
 
-Title data from [TMDB](https://www.themoviedb.org) and JustWatch, new releases and where-to-watch links from [Watchmode](https://www.watchmode.com), scores from [MDBList](https://mdblist.com). This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with any streaming service.
+Title data from [TMDB](https://www.themoviedb.org) and JustWatch, new releases and where-to-watch links from [Watchmode](https://www.watchmode.com), scores from [MDBList](https://mdblist.com). Star and verdict icons: Font Awesome 4.7 by Dave Gandy (http://fontawesome.io), [SIL OFL 1.1](http://scripts.sil.org/OFL). Titles: [Limelight](https://fonts.google.com/specimen/Limelight) by Nicole Fally and Sorkin Type, SIL OFL 1.1. This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with any streaming service.

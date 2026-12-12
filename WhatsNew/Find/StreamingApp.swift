@@ -41,6 +41,14 @@ struct StreamingApp: Identifiable, Hashable {
         String(name.lowercased().filter { $0.isLetter || $0.isNumber })
     }
 
+    /// The same service under Watchmode's and TMDB's different names: "AMC+" and "AMC Plus", or
+    /// "Shudder (Via Amazon Prime)" and "Shudder Amazon Channel".
+    static func comparable(_ name: String) -> String {
+        simplified(name.replacingOccurrences(of: "+", with: "plus"))
+            .replacingOccurrences(of: "viaamazonprime", with: "amazonchannel")
+            .replacingOccurrences(of: "viaappletv", with: "appletvchannel")
+    }
+
     /// Which of our apps a Watchmode service is, if any.
     static func forWatchmodeService(_ name: String) -> StreamingApp? {
         let key = simplified(name)

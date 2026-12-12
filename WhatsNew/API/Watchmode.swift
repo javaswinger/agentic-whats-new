@@ -61,14 +61,16 @@ enum Watchmode {
                 continue
             }
             seen.insert(key)
-            options.append(WatchOption(name: row.name, kind: kind, link: link, price: price))
+            options.append(WatchOption(name: row.name, kind: kind, link: link, price: price, serviceId: row.source_id))
         }
         return options.sorted { ($0.kind.order, $0.name.lowercased()) < ($1.kind.order, $1.name.lowercased()) }
     }
 
     static func parseServices(_ data: Data) throws -> [Service] {
-        struct Row: Decodable { let id: Int; let name: String; let type: String }
-        return try JSONDecoder().decode([Row].self, from: data).map { Service(id: $0.id, name: $0.name, type: $0.type) }
+        struct Row: Decodable { let id: Int; let name: String; let type: String; let logo_100px: String? }
+        return try JSONDecoder().decode([Row].self, from: data).map {
+            Service(id: $0.id, name: $0.name, type: $0.type, logoURL: $0.logo_100px)
+        }
     }
 
     static func parseReleases(_ data: Data) throws -> [Release] {
@@ -78,6 +80,7 @@ enum Watchmode {
             let type: String?
             let tmdb_id: Int?
             let tmdb_type: String?
+            let imdb_id: String?
             let season_number: Int?
             let poster_url: String?
             let source_release_date: String
@@ -90,7 +93,8 @@ enum Watchmode {
             Release(watchmodeId: $0.id,
                     title: $0.title,
                     mediaType: MediaType($0.tmdb_type, $0.type),
-                    tmdbId: $0.tmdb_id,
+                    tmdbId: $0.tmdb_id == 0 ? nil : $0.tmdb_id,   // 0 means it doesn't know
+                    imdbId: $0.imdb_id,
                     season: $0.season_number,
                     posterURL: $0.poster_url,
                     date: $0.source_release_date,

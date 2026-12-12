@@ -42,6 +42,85 @@ Every prompt used to build this app, in order, with what it led to. Prompts are 
 
 ---
 
+**Phase 2:** Saturday, 2026-12-12, in Claude Code on the Mac.
+
+## 4. Six changes after using it
+
+> here are some of the things I would like to change:
+>
+> 1. in the Settings, when I toggle on a service I would like the icon to appear
+> 2. I want the search results to match the set of services, so I am not interesting in seeing show in "New" tab that I cannot watch
+> 3. in the item details the desciption is truncated and I have no way to see the full description
+> 4. I would like to see a simple icon below the show poster of https://fontawesome.com/v4/icon/check = green for watch, https://fontawesome.com/v4/icon/minus = yellow for maybe, https://fontawesome.com/v4/icon/minus-circle = don't bother
+> 5. I need a simple scoring method to summarize all of the ratings into 5 stars that represent 100% if all filled in and support half stars - maybe one day it can be a weighted average - use https://fontawesome.com/v4/icon/star, https://fontawesome.com/v4/icon/star-o, https://fontawesome.com/v4/icon/star-half - it would be nice to show the total number of ratings used in the average, so 5 ratings tells me something different from 5000 ratings
+> 6. if any of the ratings do not exist then I don't want to see them in the details, see item details for "It's Florida, Man" - Tomatometer and Letterboard have no rating so an empty white block should be use for those items so I know I can always look to top right to see iMDB rating
+
+→ All six built as v1.1.0, checked against real replies, including the one for "It's Florida, Man".
+
+## 5. Circles that show the score
+
+> btw: I found something else as showing the same star next to each rating is not helpful - how about using a filled circle that represeents the rating that is filled with a percentage like 66% or 23%
+
+→ The colored dot beside each score became a circle filled to match it.
+
+> yes instead of the stars in the item details page
+
+> and I need it on my iPhone to see it in action
+
+→ Installed on the iPhone after the tests passed.
+
+## 6. A bug found on the iPhone
+
+> I am getting an error "TMDB isn't working right now. Try again in a minute" with a green "Try Again" butto but tapping on that does not fix the problem
+
+→ Watchmode had sent TMDB id 0 for Garfield. The app now finds such titles by IMDb id.
+
+## 7. A simpler New list
+
+> btw: remove the individual ratings on the results page as that is just noise, so then increase the size of the stars and put the number of ratings below the stars - also make the icons under the posters larger
+
+→ The New list shows large stars with the count below; individual scores are only on the title card.
+
+> btw: "Not rated yet" is perfect on the results page
+
+> btw: and the service ioons in settings look great
+
+→ Both kept as they are.
+
+## 8. A title
+
+> so much better
+
+> one more thing - we need a nice title at the top using a font like "Limelight"
+
+→ "What's New" now tops the first tab in Limelight, and the other tabs' titles match.
+
+> can you put it at the very top on the same row as "All" button?
+
+> btw: I would like to see that on all 3 tabs, New, Find It, and Settings
+
+→ The title moved up beside the button, on every tab.
+
+> that looks great
+
+## 9. A new app icon, with ideas from Gemini
+
+> I need a new app icon as I don't like the one we have - I asked Gemini and this is what it said:
+
+(Gemini's answer is in [`icon-concepts/4-gemini-ideas.md`](icon-concepts/4-gemini-ideas.md).)
+
+→ Claude drew Gemini's three ideas and one of its own, side by side at full and home-screen size.
+
+> let's switch to Fresh Play as I like that one - save those choices in the repo as we can use those for the article we are going to write next
+
+→ Fresh Play became the app icon, in light, dark and tinted versions. The candidates, Gemini's text and the drawing script are in the repo.
+
+> yes I need everything committed and pushed with either a bunch of individual commits or a single commit with a long commit message
+
+→ Version 1.1.0, committed and pushed.
+
+---
+
 ## What worked about these prompts
 
 - **Show the target output.** Pasting Google's exact ratings line defined the feature better than a description would have.

@@ -19,3 +19,31 @@ Source material for an article on building this app with Claude agentic coding. 
 - Written without a compiler (Claude's workspace has no Xcode). Two likely compile problems were caught on review: a callback reading the main-thread store from background tasks, and a double-optional from `try?`.
 
 **Next:** first build and test run on the Mac; check whether Watchmode's releases include older titles newly added to a service, not just premieres.
+
+## 2026-12-12: Six changes after using it (v1.1.0)
+
+**Tried**
+- The user sent six changes: service icons in Settings, results that match the chosen services, full descriptions, a verdict icon, a star average, and empty spaces for missing scores.
+- Checked real replies before coding. Watchmode's service list already includes a logo for all 239 services. MDBList's reply for "It's Florida, Man" has null for Tomatometer and Letterboxd, and a Popcornmeter with no count.
+
+**Surprises**
+- The request about titles "I cannot watch" named the New tab, but New already kept only the chosen services. Find it was the one showing everything, so that is where the filter went.
+- Because a score can come without its count, the total is sometimes too low. It shows "2,612+ Ratings" in that case.
+- The verdict icon is drawn as text, and the list started its divider lines at the first text it found, so they moved. Seen only in a screenshot.
+
+**Decisions**
+- The verdict comes from the stars instead of its own cut-offs, so a title can't show 4 stars and "maybe".
+- Find it hides other titles behind a button instead of dropping them, since a search for an exact title with no result would look broken.
+- Yellow is a darker gold in light mode, where plain yellow is hard to see.
+
+**Checked:** New, Settings and the title card in screenshots from the Simulator with real data (the card in light and dark). Find it's filter was checked on a real search, but not its button on screen.
+
+**Later the same day:** the dot beside each score only showed good, mixed or bad, so a card of middling scores had the same yellow dot five times. It's now a circle filled to match the score, with the same colors.
+
+**Bug found on the iPhone:** opening a title said "TMDB isn't working right now", and Try Again didn't help. TMDB was fine. Checking all 77 titles in the list found one, Garfield, with TMDB id 0 from Watchmode; the app looked up title 0, and reported the "not found" reply as an outage. The same title had been stuck on "Loading scores…" in an earlier screenshot, and Claude had missed it. Now 0 counts as unknown, the title is found by its IMDb id, and "not found" has its own message.
+
+**New list simplified:** with stars in place, the line of individual scores was noise, so it's gone from the list. Stars and verdict icons are larger, with the number of ratings below the stars.
+
+**A title with character:** the tab titles are now in Limelight, an Art Deco cinema font the user picked. "New in 14 days" became "What's New", with the days on a small line below.
+
+**A second app icon:** after a day with the camera icon, the user didn't like it and asked Gemini for ideas. Gemini answered in words, with prompts for an image generator. Claude drew its three ideas in code instead, in the app's own colors, and added a fourth based on the Limelight font. Claude recommended the calendar as the clearest at small sizes; the user chose the play button with the sparkle, which was also Gemini's recommendation. All four are kept in `docs/icon-concepts/`.
