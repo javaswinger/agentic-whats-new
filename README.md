@@ -4,10 +4,10 @@ A personal iPhone app (SwiftUI, iOS 17) for two questions: **what was just added
 
 It's the second app built entirely with Claude agentic coding, after [agentic-tv-remote](https://github.com/javaswinger/agentic-tv-remote). Its **Find it** search was extracted from TV Remote, without the remote.
 
-| Tab          | What it does                                                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **New**      | Movies and series added in the last 7, 14 or 30 days to the services you choose, newest first, with stars                                |
-| **Find it**  | Search a title (type or dictate): scores and where to watch. Titles on your services show first; a button shows the rest                                                                              |
+| Tab          | What it does                                                                                                                                                                    |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **New**      | Movies and series added in the last 7, 14 or 30 days to the services you choose, newest first, with stars                                                                       |
+| **Find it**  | Search a title (type or dictate): scores and where to watch. Titles on your services show first; a button shows the rest                                                        |
 | **Settings** | Pick your services (the list is editable; it starts with Netflix, Hulu, Prime, Apple TV, YouTube, Disney+, HBO Max, Paramount+ and Peacock), the number of days, and key status |
 
 **Scores**, in Google's order: Rotten Tomatoes Tomatometer (critics) and Popcornmeter (audience), IMDb, Metascore, Metacritic user score, Letterboxd. A site with no score leaves an empty space, which is common for titles only a few days old. Each score opens that site. The circle beside a score is filled to match it (66% fills about two thirds), and is green, yellow or red for good, mixed or bad.
@@ -66,7 +66,7 @@ Base `https://api.watchmode.com/v1/`, key in the `X-API-Key` header.
 
 | Call                                              | Used for                      | Notes                                                                                                                                      |
 | ------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET sources/?regions=US&types=sub,free,tve`      | The Settings list of services | Refreshed weekly. `logo_100px` is the service's icon                                                                                                                           |
+| `GET sources/?regions=US&types=sub,free,tve`      | The Settings list of services | Refreshed weekly. `logo_100px` is the service's icon                                                                                       |
 | `GET releases/?start_date=…&end_date=…&limit=250` | The New list                  | All services at once; the app keeps the ones you chose. At most 250 per call, hence 3-day pieces                                           |
 | `GET title/{id}/sources/?regions=US`              | Where-to-watch links          | `id` = Watchmode id, or `movie-278` / `tv-1396` for a TMDB id. Each row has `name`, `type` (sub, free, tve, rent, buy), `web_url`, `price` |
 
@@ -87,7 +87,7 @@ Watchmode sends `tmdb_id: 0` for some brand-new titles. For those, `GET /find/{i
 | `tomatoes`       | Tomatometer % (with review count and the Rotten Tomatoes page) |
 | `popcorn`        | Popcornmeter %                                                 |
 | `imdb`           | IMDb /10                                                       |
-| `metacritic`     | Metascore /100 (with review count)                                                 |
+| `metacritic`     | Metascore /100 (with review count)                             |
 | `metacriticuser` | Metacritic user score /10 (sent as 58 or 5.8; shown as 5.8)    |
 | `letterboxd`     | Letterboxd /5                                                  |
 
@@ -117,4 +117,4 @@ Tried before: OMDb returned no Rotten Tomatoes scores for seven well-known title
 
 ## Credits
 
-Title data from [TMDB](https://www.themoviedb.org) and JustWatch, new releases and where-to-watch links from [Watchmode](https://www.watchmode.com), scores from [MDBList](https://mdblist.com). Star and verdict icons: Font Awesome 4.7 by Dave Gandy (http://fontawesome.io), [SIL OFL 1.1](http://scripts.sil.org/OFL). Titles: [Limelight](https://fonts.google.com/specimen/Limelight) by Nicole Fally and Sorkin Type, SIL OFL 1.1. This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with any streaming service.
+Title data from [TMDB](https://www.themoviedb.org) and JustWatch, new releases and where-to-watch links from [Watchmode](https://www.watchmode.com), scores from [MDBList](https://mdblist.com). Star and verdict icons: Font Awesome 4.7 by Dave Gandy (<http://fontawesome.io>), [SIL OFL 1.1](http://scripts.sil.org/OFL). Titles: [Limelight](https://fonts.google.com/specimen/Limelight) by Nicole Fally and Sorkin Type, SIL OFL 1.1. This product uses the TMDB API but is not endorsed or certified by TMDB. Not affiliated with any streaming service.
